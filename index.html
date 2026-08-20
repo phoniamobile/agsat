@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبه اقساط</title>
+<style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+        background: #ffffff;
+        font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+        color: #111827;
+        min-height: 100vh;
+    }
+    .page {
+        width: min(900px, 94vw);
+        margin: 35px auto;
+        text-align: center;
+    }
+    .title {
+        background: #0b1220;
+        color: #fff;
+        border-radius: 12px;
+        min-height: 84px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: 700;
+        padding: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.08);
+    }
+    .input-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 28px;
+    }
+    .field label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 50px;
+        background: #fff;
+        color: #2563eb;
+        font-size: 20px;
+        font-weight: 700;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px 10px 0 0;
+    }
+    .field input {
+        width: 100%;
+        height: 58px;
+        border: 1px solid #cbd5e1;
+        border-top: 0;
+        border-radius: 0 0 10px 10px;
+        background: #f8fafc;
+        text-align: center;
+        direction: ltr;
+        font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+        font-size: 23px;
+        outline: none;
+        padding: 5px 10px;
+    }
+    .field input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+    .two-months {
+        margin: 25px auto 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #374151;
+        font-size: 18px;
+        user-select: none;
+        cursor: pointer;
+    }
+    .two-months input {
+        width: 22px;
+        height: 22px;
+        accent-color: #2563eb;
+        cursor: pointer;
+    }
+    .result-title {
+        margin-top: 30px;
+        padding: 14px;
+        color: #2563eb;
+        font-size: 25px;
+        font-weight: 700;
+    }
+    .result {
+        min-height: 105px;
+        border-radius: 14px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        font-family: "Bahnschrift", Tahoma, "Segoe UI", Arial, sans-serif;
+        font-size: clamp(32px, 5vw, 46px);
+        font-weight: 700;
+        direction: ltr;
+        color: #111827;
+    }
+    .final-title {
+        margin-top: 30px;
+        padding: 14px;
+        color: #0149bf;
+        font-size: 25px;
+        font-weight: 700;
+    }
+    .final-result {
+        min-height: 125px;
+        border-radius: 14px;
+        background: #fff;
+        border: 2px solid #0149bf;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        font-family: "Bahnschrift", Tahoma, "Segoe UI", Arial, sans-serif;
+        font-size: clamp(34px, 5vw, 48px);
+        font-weight: 700;
+        direction: ltr;
+        color: #111827;
+    }
+    .unit {
+        margin-right: 10px;
+        font-family: Tahoma, sans-serif;
+        font-size: 18px;
+        font-weight: 400;
+        direction: rtl;
+    }
+    @media (max-width: 700px) {
+        .page { margin: 15px auto; }
+        .input-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .title { font-size: 22px; }
+        .field label { font-size: 17px; }
+        .field input { font-size: 20px; }
+    }
+    @media (max-width: 430px) {
+        .input-grid { grid-template-columns: 1fr; }
+    }
+
+
+    .site-header {
+        width: 100%;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        box-shadow: 0 3px 14px rgba(0,0,0,.07);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    .header-inner {
+        width: min(1100px, 94vw);
+        min-height: 96px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+    .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+        color: #111827;
+    }
+    .header-logo {
+        width: 76px;
+        height: 76px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    .header-text { text-align: right; }
+    .header-store {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+    .header-subtitle {
+        margin-top: 3px;
+        font-size: 14px;
+        color: #64748b;
+    }
+    .header-badge {
+        background: #0b1220;
+        color: #fff;
+        border-radius: 9px;
+        padding: 10px 17px;
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .page { margin-top: 30px; }
+    @media (max-width: 600px) {
+        .header-inner { min-height: 78px; }
+        .header-logo { width: 58px; height: 58px; border-radius: 8px; }
+        .header-store { font-size: 18px; }
+        .header-subtitle { font-size: 11px; }
+        .header-badge { display: none; }
+        .page { margin-top: 20px; }
+    }
+
+    .site-footer {
+        margin-top: 45px;
+        padding: 28px 20px 22px;
+        background: #0b1220;
+        border-radius: 16px 16px 0 0;
+        color: #fff;
+        text-align: center;
+    }
+    .footer-logo {
+        width: 170px;
+        max-width: 70%;
+        height: auto;
+        display: block;
+        margin: 0 auto 16px;
+        border-radius: 6px;
+    }
+    .footer-store {
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .footer-copy {
+        font-size: 13px;
+        color: #cbd5e1;
+        line-height: 1.9;
+    }
+    @media (max-width: 700px) {
+    
+    .site-header {
+        width: 100%;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        box-shadow: 0 3px 14px rgba(0,0,0,.07);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    .header-inner {
+        width: min(1100px, 94vw);
+        min-height: 96px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+    .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+        color: #111827;
+    }
+    .header-logo {
+        width: 76px;
+        height: 76px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    .header-text { text-align: right; }
+    .header-store {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.35;
+    }
+    .header-subtitle {
+        margin-top: 3px;
+        font-size: 14px;
+        color: #64748b;
+    }
+    .header-badge {
+        background: #0b1220;
+        color: #fff;
+        border-radius: 9px;
+        padding: 10px 17px;
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .page { margin-top: 30px; }
+    @media (max-width: 600px) {
+        .header-inner { min-height: 78px; }
+        .header-logo { width: 58px; height: 58px; border-radius: 8px; }
+        .header-store { font-size: 18px; }
+        .header-subtitle { font-size: 11px; }
+        .header-badge { display: none; }
+        .page { margin-top: 20px; }
+    }
+
+    .site-footer { margin-top: 30px; }
+        .footer-logo { width: 145px; }
+    }
+
+
+    .site-footer {
+        margin-top: 45px;
+        background: #0b1220;
+        color: #fff;
+        border-radius: 18px 18px 0 0;
+        overflow: hidden;
+        text-align: center;
+        box-shadow: 0 -4px 18px rgba(0,0,0,.08);
+    }
+    .footer-content {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 30px 24px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 35px;
+    }
+    .footer-logo img {
+        width: 145px;
+        height: 145px;
+        object-fit: contain;
+        border-radius: 12px;
+        background: #fff;
+    }
+    .footer-info {
+        line-height: 1.9;
+    }
+    .footer-info h2 {
+        margin: 0 0 8px;
+        font-size: 24px;
+    }
+    .footer-info p {
+        margin: 4px 0;
+        font-size: 16px;
+    }
+    .footer-slogan {
+        font-size: 18px !important;
+        font-weight: 700;
+    }
+    .footer-address {
+        margin-top: 12px !important;
+    }
+    .footer-contacts,
+    .footer-social {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 14px;
+    }
+    .footer-contacts a,
+    .footer-social a {
+        color: #fff;
+        text-decoration: none;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 9px;
+        padding: 7px 13px;
+        transition: .2s;
+    }
+    .footer-contacts a:hover,
+    .footer-social a:hover {
+        background: rgba(255,255,255,.12);
+    }
+    .footer-bottom {
+        border-top: 1px solid rgba(255,255,255,.15);
+        padding: 13px 15px;
+        font-size: 13px;
+        color: #d1d5db;
+    }
+    @media (max-width: 700px) {
+        .footer-content {
+            flex-direction: column;
+            gap: 18px;
+            padding: 25px 15px 20px;
+        }
+        .footer-logo img {
+            width: 115px;
+            height: 115px;
+        }
+        .footer-info h2 {
+            font-size: 20px;
+        }
+        .footer-info p {
+            font-size: 14px;
+        }
+        .footer-slogan {
+            font-size: 16px !important;
+        }
+    }
+
+
+    .footer-social .social-icon {
+        width: 22px;
+        height: 22px;
+        display: block;
+        flex: 0 0 22px;
+    }
+    .footer-social a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .instagram-icon rect,
+    .instagram-icon circle {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+    }
+    .instagram-icon .instagram-dot {
+        fill: currentColor;
+        stroke: none;
+    }
+    .eitaa-icon-img {
+        width: 22px;
+        height: 22px;
+        object-fit: cover;
+        border-radius: 6px;
+        display: block;
+    }
+
+</style>
+</head>
+<body>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="header-brand" href="#" aria-label="موبایل قسطی">
+            <img class="header-logo" src="logo.png" alt="لوگوی موبایل قسطی">
+            <div class="header-text">
+                <div class="header-store">موبایل قسطی</div>
+                <div class="header-subtitle">محاسبه سریع و دقیق اقساط</div>
+            </div>
+        </a>
+        <div class="header-badge">محاسبه اقساط</div>
+    </div>
+</header>
+
+<div class="page">
+    <div class="title">بــِــــسْــــــمِ اللهِ الــــــقِــــــسْــــــطِ</div>
+
+    <div class="input-grid">
+        <div class="field">
+            <label for="cash">مبلغ نقدی</label>
+            <input id="cash" type="text" inputmode="numeric" value="0" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="down">پیش پرداخت</label>
+            <input id="down" type="text" inputmode="numeric" value="0" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="fee">کارمزد (%)</label>
+            <input id="fee" type="text" inputmode="decimal" value="0" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="months">تعداد ماه</label>
+            <input id="months" type="text" inputmode="numeric" value="0" autocomplete="off">
+        </div>
+    </div>
+
+    <label class="two-months">
+        <input id="everyTwoMonths" type="checkbox">
+        <span>هر دوماه یک بار</span>
+    </label>
+
+    <div class="result-title">مبلغ هر قسط</div>
+    <div id="installment" class="result">0</div>
+
+    <div class="final-title">مبلغ نهایی</div>
+    <div id="finalAmount" class="final-result">0</div>
+</div>
+
+    <footer class="site-footer">
+    <div class="footer-content">
+        <div class="footer-logo">
+            <img src="logo.png" alt="لوگوی فروشگاه موبایل فونیا">
+        </div>
+
+        <div class="footer-info">
+            <h2>فروشگاه اقساطی موبایل فونیا 📱</h2>
+            <p class="footer-slogan">گوشی قدیمیوتو بیار مدل جدیدتو قسطی ببر</p>
+            <p>ارتباط بگیر و مشاوره رایگان دریافت کن 📱</p>
+
+            <p class="footer-address">
+                📍 قم، عماریاسر، بازار سلام، همکف پایین، B16 و B17
+            </p>
+
+            <div class="footer-contacts">
+                <a href="tel:09932218797">📞 09932218797</a>
+                <a href="tel:09190653386">📞 09190653386</a>
+            </div>
+
+            <div class="footer-social">
+                <a href="https://www.instagram.com/phonia.mobile" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام">
+                    <svg class="social-icon instagram-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <circle cx="17.3" cy="6.8" r="1.2" class="instagram-dot"></circle>
+                    </svg>
+                    <span>اینستاگرام</span>
+                </a>
+                <a href="https://eitaa.com/PHONIAMOBILE" target="_blank" rel="noopener noreferrer" aria-label="ایتا">
+                    <img class="social-icon eitaa-icon-img" src="eitaa_logo.svg" alt="لوگوی ایتا">
+                    <span>ایتا</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        تمامی حقوق این صفحه برای فروشگاه اقساطی موبایل فونیا محفوظ است.
+    </div>
+</footer>
+
+<script>
+(function () {
+    const cashEl = document.getElementById('cash');
+    const downEl = document.getElementById('down');
+    const feeEl = document.getElementById('fee');
+    const monthsEl = document.getElementById('months');
+    const everyTwoEl = document.getElementById('everyTwoMonths');
+    const installmentEl = document.getElementById('installment');
+    const finalEl = document.getElementById('finalAmount');
+
+    function toEnglishDigits(value) {
+        return String(value)
+            .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+            .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    }
+
+    function numberValue(el) {
+        let s = toEnglishDigits(el.value).replace(/,/g, '').trim();
+        if (!s) return 0;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatNumber(n) {
+        if (!Number.isFinite(n)) return '0';
+        // Excel's #,##0 display: round to the nearest integer for display.
+        return Math.round(n).toLocaleString('en-US');
+    }
+
+    function calculate() {
+        const cash = numberValue(cashEl);
+        const down = numberValue(downEl);
+        const fee = numberValue(feeEl);
+        const months = numberValue(monthsEl);
+        const twoMonths = everyTwoEl.checked;
+
+        let installment = 0;
+        let finalAmount = 0;
+
+        if (months !== 0) {
+            if (twoMonths) {
+                // Exact equivalent of Excel:
+                // ((B5-E5)*(1+(((H5+2)*K5)/100)))/(K5/2)
+                installment =
+                    ((cash - down) * (1 + (((fee + 2) * months) / 100))) /
+                    (months / 2);
+
+                // Exact equivalent of Excel:
+                // (A9*(K5/2))+E5
+                finalAmount = (installment * (months / 2)) + down;
+            } else {
+                // Exact equivalent of Excel:
+                // ((B5-E5)*(1+(((H5+1)*K5)/100)))/K5
+                installment =
+                    ((cash - down) * (1 + (((fee + 1) * months) / 100))) /
+                    months;
+
+                // Exact equivalent of Excel:
+                // (A9*K5)+E5
+                finalAmount = (installment * months) + down;
+            }
+        }
+
+        installmentEl.textContent = formatNumber(installment);
+        finalEl.textContent = formatNumber(finalAmount);
+    }
+
+    // Add thousands separators while typing in amount/month fields.
+    function normalizeInput(el, allowDecimal) {
+        let s = toEnglishDigits(el.value).replace(/,/g, '');
+        if (allowDecimal) {
+            s = s.replace(/[^\d.]/g, '');
+            const parts = s.split('.');
+            if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+        } else {
+            s = s.replace(/\D/g, '');
+        }
+        if (s === '') {
+            el.value = '';
+            calculate();
+            return;
+        }
+
+        const parts = s.split('.');
+        const integerPart = parts[0] || '0';
+        const decimalPart = parts.length > 1 ? '.' + parts[1] : '';
+        const intNumber = Number(integerPart);
+        el.value = Number.isFinite(intNumber)
+            ? intNumber.toLocaleString('en-US') + decimalPart
+            : '';
+        calculate();
+    }
+
+    [cashEl, downEl, monthsEl].forEach(el => {
+        el.addEventListener('input', () => normalizeInput(el, false));
+    });
+    feeEl.addEventListener('input', () => normalizeInput(feeEl, true));
+    everyTwoEl.addEventListener('change', calculate);
+
+    // Remove commas on focus only if needed for easier editing, then restore on blur.
+    [cashEl, downEl, feeEl, monthsEl].forEach(el => {
+        el.addEventListener('focus', () => {
+            el.value = el.value.replace(/,/g, '');
+        });
+        el.addEventListener('blur', () => {
+            normalizeInput(el, el === feeEl);
+        });
+    });
+
+    calculate();
+})();
+</script>
+</body>
+</html>
